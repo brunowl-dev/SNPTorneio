@@ -1,0 +1,13 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Segredos e banco de dados local
+.env
+*.db
+*.sqlite3
+
+# Configuração pessoal do Claude Code
+.claude/settings.local.json
