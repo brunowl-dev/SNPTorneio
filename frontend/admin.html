@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gerenciar torneio SNP</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#E3350D">
+  <link rel="icon" href="img/logo.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <p id="aviso-demo" class="aviso-demo" hidden>Modo demonstração: entre com qualquer usuário e senha. Nada é salvo.</p>
+
+  <header class="topo topo-admin">
+    <div class="topo-texto">
+      <h1>Gerenciar torneio</h1>
+    </div>
+    <div class="faixa">
+      <img class="logo" src="img/logo.jpg" alt="Só No Pelo E-Sports" width="96" height="96">
+      <nav id="menu" class="menu" hidden>
+        <a id="link-publico" href="index.html">Ver torneio</a>
+        <button id="sair" type="button">Sair</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <p id="erro" class="erro" role="alert" hidden></p>
+    <p id="sucesso" class="sucesso" role="status"></p>
+
+    <!-- 1. Login -->
+    <section id="tela-login" class="estreita" hidden>
+      <h2>Entrar</h2>
+      <form id="form-login" class="formulario">
+        <label>Usuário
+          <input name="username" autocomplete="username" required>
+        </label>
+        <label>Senha
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="botao" type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <!-- 2. Antes do chaveamento existir: jogadores e montagem -->
+    <div id="tela-preparo" class="preparo" hidden>
+      <section>
+        <h2 id="titulo-jogadores">Jogadores</h2>
+        <form id="form-jogador" class="linha-form">
+          <label for="nome-jogador">Nome do jogador</label>
+          <input id="nome-jogador" name="nome" maxlength="30" autocomplete="off" required>
+          <button class="botao" type="submit">Adicionar</button>
+        </form>
+        <p id="sem-jogadores" hidden>Nenhum jogador ainda. Adicione o primeiro acima.</p>
+        <ul id="lista-jogadores" class="lista-jogadores"></ul>
+      </section>
+
+      <section>
+        <h2>Primeira fase</h2>
+        <p id="ajuda-montagem" role="status"></p>
+        <ol id="confrontos" class="confrontos"></ol>
+        <div class="acoes">
+          <button id="sortear" class="botao botao-secundario" type="button">Sortear de novo</button>
+          <button id="criar-chaveamento" class="botao" type="button">Criar chaveamento</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. Com o chaveamento criado: resultados -->
+    <section id="tela-resultados" aria-label="Resultados" hidden>
+      <p id="resumo-resultados" class="resumo"></p>
+      <div id="chaveamento" class="com-acoes"></div>
+      <div class="acoes acoes-centro">
+        <button id="apagar-chaveamento" class="botao botao-secundario" type="button">Apagar chaveamento</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dialogo-resultado" aria-labelledby="titulo-resultado">
+    <form id="form-resultado">
+      <h2 id="titulo-resultado">Resultado da partida</h2>
+      <p>Informe quantas batalhas cada um venceu.</p>
+      <label class="campo-placar"><span id="placar-nome1"></span>
+        <input name="placar1" type="number" inputmode="numeric" min="0" max="99" required>
+      </label>
+      <label class="campo-placar"><span id="placar-nome2"></span>
+        <input name="placar2" type="number" inputmode="numeric" min="0" max="99" required>
+      </label>
+      <p id="erro-resultado" class="erro" role="alert" hidden></p>
+      <div class="acoes">
+        <button class="botao" type="submit">Salvar resultado</button>
+        <button id="apagar-resultado" class="botao botao-secundario" type="button">Apagar resultado</button>
+        <button class="botao botao-texto" type="button" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-nome" aria-labelledby="titulo-nome">
+    <form id="form-nome" class="formulario">
+      <h2 id="titulo-nome">Corrigir nome</h2>
+      <label>Nome do jogador
+        <input name="nome" maxlength="30" autocomplete="off" required>
+      </label>
+      <p id="erro-nome" class="erro" role="alert" hidden></p>
+      <div class="acoes">
+        <button class="botao" type="submit">Salvar nome</button>
+        <button class="botao botao-texto" type="button" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-confirmar" aria-labelledby="texto-confirmar">
+    <form method="dialog">
+      <p id="texto-confirmar"></p>
+      <div class="acoes">
+        <button id="botao-confirmar" class="botao" value="sim"></button>
+        <button class="botao botao-texto" value="nao">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/chaveamento.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+/* Ideia visual: a página é uma Pokébola. Topo vermelho, faixa preta com a logo
+   no lugar do botão e parte de baixo branca. Cada partida do chaveamento repete
+   a ideia: duas metades, uma faixa e um botão. A metade vermelha é a do vencedor. */
+
+@font-face {
+  font-family: "Sofia Sans";
+  src: url("../fonts/sofia-sans.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  src: url("../fonts/sofia-sans-extra-condensed.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  --vermelho: #E3350D;
+  --branco: #FFFFFF;
+  --preto: #1A1A1A;
+  --azul: #1F4FA0;
+  --dourado: #F2A900;
+  --cinza: #5E5E5E;       /* texto secundário */
+  --cinza-claro: #D6D6D6; /* bordas leves */
+  --linha: 3px;           /* espessura das linhas do chaveamento */
+  --vao: 28px;            /* espaço de cada lado de uma partida, onde passam as linhas */
+  --fonte-nomes: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--branco);
+  color: var(--preto);
+  font: 400 1.0625rem/1.5 "Sofia Sans", system-ui, sans-serif;
+}
+h1, h2, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h2 { font: 800 1.75rem/1.15 var(--fonte-nomes); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .45; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- Topo ---------- */
+
+.aviso-demo {
+  padding: 6px 16px;
+  background: var(--preto);
+  color: var(--branco);
+  text-align: center;
+  font-size: .9375rem;
+}
+.topo {
+  --logo: clamp(112px, 15vw, 148px);
+  background: var(--vermelho);
+  color: var(--branco);
+  text-align: center;
+}
+.topo-texto { padding: clamp(28px, 5vw, 56px) 16px calc(var(--logo) / 2 + 12px); }
+.topo h1 {
+  font: 900 clamp(3rem, 10vw, 7rem)/.88 var(--fonte-nomes);
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.topo p {
+  margin-top: 12px;
+  font-size: clamp(1.1875rem, 2.4vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.faixa { position: relative; height: 26px; background: var(--preto); }
+.logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--logo);
+  height: var(--logo);
+  transform: translate(-50%, -50%);
+  border: 8px solid var(--preto);
+  border-radius: 50%;
+  background: var(--branco);
+}
+.tem-campeao .logo { border-color: var(--dourado); outline: 8px solid var(--preto); }
+
+.topo-admin { --logo: 96px; }
+.topo-admin .topo-texto { padding: 24px 16px 60px; }
+.topo-admin h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); }
+.topo-admin .faixa { height: 44px; }
+.menu {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.menu a, .menu button {
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--branco);
+  font-size: .9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.menu :focus-visible { outline-color: var(--dourado); outline-offset: -2px; }
+
+main { padding: 100px 16px 72px; }
+.topo-admin + main { padding-top: 76px; }
+.estreita { max-width: 560px; margin: 0 auto; }
+
+.erro, .sucesso { max-width: 720px; margin: 0 auto 24px; font-weight: 600; text-align: center; }
+.erro { padding: 10px 14px; border: 2px solid var(--vermelho); border-radius: 6px; }
+.sucesso { color: var(--azul); }
+.sucesso:empty { margin: 0; }
+
+/* ---------- Inscritos ---------- */
+
+#secao-inscritos h2 { text-align: center; }
+.inscritos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 28px;
+  margin-top: 16px;
+  font: 700 2rem/1.25 var(--fonte-nomes);
+}
+.inscritos li { overflow-wrap: anywhere; }
+
+/* ---------- Chaveamento ---------- */
+
+.abas { display: none; }
+.arvore { display: flex; width: fit-content; max-width: 100%; margin: 0 auto; overflow-x: auto; }
+.fase { display: flex; flex-direction: column; flex: 0 0 clamp(220px, 23vw, 300px); min-width: 0; } /* min-width: nome longo não alarga a coluna */
+.fase-nome { text-align: center; margin-bottom: 8px; }
+.vagas { flex: 1; display: flex; flex-direction: column; }
+.vaga {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 12px var(--vao);
+}
+.com-acoes .vaga { padding-block: 24px; } /* espaço para o link embaixo da partida */
+
+.partida {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  width: 100%;
+  border: var(--linha) solid var(--preto);
+  border-radius: 14px;
+  background: var(--branco);
+}
+.lado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 20px 0 14px;
+  border-radius: 0 0 10px 10px;
+  font: 700 1.5rem/1 var(--fonte-nomes);
+}
+.lado:first-child { height: 45px; border-radius: 10px 10px 0 0; border-bottom: 5px solid var(--preto); }
+.lado .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.lado .placar { font-weight: 900; font-variant-numeric: tabular-nums; }
+.lado.vazio { color: var(--cinza); font-weight: 500; font-size: 1.25rem; }
+.lado.venceu { background: var(--vermelho); color: var(--branco); font-weight: 800; }
+.fase:last-child .lado.venceu { background: var(--dourado); color: var(--preto); }
+
+/* O botão da Pokébola, de onde sai a linha para a próxima fase. */
+.partida::after {
+  content: "";
+  position: absolute;
+  right: -11px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  border: 4px solid var(--preto);
+  border-radius: 50%;
+  background: var(--branco);
+}
+
+/* Linhas: cada partida desenha meia curva até a seguinte. */
+.vaga::before, .vaga::after { position: absolute; border: 0 solid var(--preto); }
+.fase:not(:last-child) .vaga::after {
+  content: "";
+  right: 0;
+  width: var(--vao);
+  height: calc(50% + var(--linha) / 2);
+  border-right-width: var(--linha);
+}
+.fase:not(:last-child) .vaga:nth-child(odd)::after { top: calc(50% - var(--linha) / 2); border-top-width: var(--linha); }
+.fase:not(:last-child) .vaga:nth-child(even)::after { bottom: calc(50% - var(--linha) / 2); border-bottom-width: var(--linha); }
+.fase:not(:first-child) .vaga::before {
+  content: "";
+  left: 0;
+  top: calc(50% - var(--linha) / 2);
+  width: var(--vao);
+  border-top-width: var(--linha);
+}
+.vaga.decidida::after, .vaga.tem-jogador::before { border-color: var(--vermelho); }
+
+.editar {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--azul);
+  font-size: .9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.resumo { margin-bottom: 20px; text-align: center; font-size: 1.1875rem; font-weight: 600; }
+
+/* Celular e tablet: uma fase por vez, escolhida nas abas. */
+@media (max-width: 959px) {
+  main { padding-top: 84px; }
+  .abas {
+    display: flex;
+    max-width: 480px;
+    margin: 0 auto 20px;
+    border: 2px solid var(--preto);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .aba {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px;
+    border: 0;
+    border-left: 2px solid var(--preto);
+    background: var(--branco);
+    font: 700 1.25rem/1 var(--fonte-nomes);
+  }
+  .aba:first-child { border-left: 0; }
+  .aba[aria-pressed="true"] { background: var(--preto); color: var(--branco); }
+  .aba:focus-visible { outline-offset: -5px; }
+  .arvore { display: block; width: auto; max-width: 480px; overflow: visible; }
+  .fase { display: none; }
+  .fase.ativa { display: block; }
+  .fase-nome { display: none; }
+  .vaga { padding: 8px 8px 8px 0; }
+  .com-acoes .vaga { padding-block: 8px 40px; }
+  .fase .vaga::before, .fase .vaga::after { display: none; }
+  .lado { height: 46px; font-size: 1.625rem; }
+  .lado:first-child { height: 51px; }
+  .editar { padding: 10px 0; }
+}
+
+/* ---------- Formulários e admin ---------- */
+
+.botao {
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 2px solid var(--preto);
+  border-radius: 22px;
+  background: var(--preto);
+  color: var(--branco);
+  font-weight: 700;
+}
+.botao:hover:enabled { background: var(--azul); border-color: var(--azul); }
+.botao-secundario { background: var(--branco); color: var(--preto); }
+.botao-secundario:hover:enabled { color: var(--branco); }
+.botao-texto { border-color: transparent; background: none; color: var(--preto); }
+.botao-texto:hover:enabled { border-color: transparent; background: none; text-decoration: underline; }
+
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--preto);
+  border-radius: 8px;
+  background: var(--branco);
+}
+.formulario { display: grid; gap: 16px; margin-top: 16px; }
+dialog .formulario { margin-top: 0; }
+.formulario label { display: grid; gap: 4px; font-weight: 600; }
+.formulario input { font-weight: 400; }
+
+.preparo { display: grid; gap: 56px; max-width: 1040px; margin: 0 auto; }
+.preparo > section { min-width: 0; }
+@media (min-width: 860px) {
+  .preparo { grid-template-columns: 1fr 1fr; }
+}
+
+.linha-form { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; margin: 16px 0; }
+.linha-form label { grid-column: 1 / -1; font-weight: 600; }
+
+.lista-jogadores li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--cinza-claro);
+}
+.lista-jogadores .nome {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 700 1.5rem/1.2 var(--fonte-nomes);
+}
+.botao-linha { min-height: 44px; padding: 0; border: 0; background: none; color: var(--azul); font-weight: 600; }
+.botao-linha:hover { text-decoration: underline; }
+
+#ajuda-montagem { margin-top: 16px; }
+.confrontos { display: grid; gap: 12px; margin: 16px 0 24px; }
+.confrontos li { border: var(--linha) solid var(--preto); border-radius: 14px; overflow: hidden; }
+.posicao {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 0;
+  background: var(--branco);
+  text-align: left;
+  overflow-wrap: anywhere;
+  font: 700 1.5rem/1.2 var(--fonte-nomes);
+}
+.posicao:first-child { border-bottom: 5px solid var(--preto); }
+.posicao.vazio { color: var(--cinza); font-weight: 500; }
+.posicao[aria-pressed="true"] { background: var(--azul); color: var(--branco); }
+.posicao:focus-visible { outline-offset: -6px; }
+.posicao[aria-pressed="true"]:focus-visible { outline-color: var(--branco); }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.acoes-centro { justify-content: center; margin-top: 48px; }
+
+dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: 24px;
+  border: 4px solid var(--preto);
+  border-radius: 18px;
+  color: var(--preto);
+}
+dialog::backdrop { background: rgb(26 26 26 / .6); }
+dialog .acoes { margin-top: 20px; }
+dialog .formulario .acoes { margin-top: 4px; }
+dialog .erro { margin: 16px 0 0; text-align: left; }
+.campo-placar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; }
+.campo-placar span { min-width: 0; overflow-wrap: anywhere; font: 700 1.5rem/1.2 var(--fonte-nomes); }
+.campo-placar input { flex: 0 0 88px; width: 88px; text-align: center; font-size: 1.25rem; font-weight: 700; }
